@@ -1,10 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { Stage, Layer, Circle, Text } from 'react-konva';
+import dynamic from 'next/dynamic';
 import { useUserSelectionStore } from '@/store/userSelectionStore';
 import { Seat, STATUS_COLORS, SEAT_COLORS, DEFAULT_SEAT_SIZE } from '@/types/seat';
-import Konva from 'konva';
+
+// Dynamically import Konva components to avoid SSR issues
+const Stage = dynamic(() => import('react-konva').then(mod => mod.Stage), { ssr: false });
+const Layer = dynamic(() => import('react-konva').then(mod => mod.Layer), { ssr: false });
+const Circle = dynamic(() => import('react-konva').then(mod => mod.Circle), { ssr: false });
+const Text = dynamic(() => import('react-konva').then(mod => mod.Text), { ssr: false });
 
 interface SeatNodeProps {
   seat: Seat;
@@ -51,7 +56,7 @@ const UserSeatNode: React.FC<SeatNodeProps> = ({ seat, isSelected, onSelect }) =
 };
 
 const UserSeatSelection: React.FC = () => {
-  const stageRef = useRef<Konva.Stage>(null);
+  const stageRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { seats, selectedSeats, toggleSeat, getTotalPrice, getSelectedSeatsData, clearSelection } = useUserSelectionStore();
@@ -75,7 +80,7 @@ const UserSeatSelection: React.FC = () => {
     return () => window.removeEventListener('resize', updateDimensions);
   }, []);
 
-  const handleWheel = (e: Konva.KonvaEventObject<WheelEvent>) => {
+  const handleWheel = (e: any) => {
     e.evt.preventDefault();
 
     const stage = stageRef.current;

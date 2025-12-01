@@ -1,15 +1,23 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
-import { Stage, Layer, Circle, Text, Rect } from 'react-konva';
+import dynamic from 'next/dynamic';
 import { useDesignerStore } from '@/store/designerStore';
 import { Seat, STATUS_COLORS, SEAT_COLORS, DEFAULT_SEAT_SIZE } from '@/types/seat';
-import Konva from 'konva';
+
+// Dynamically import Konva components to avoid SSR issues
+const Stage = dynamic(() => import('react-konva').then(mod => mod.Stage), { ssr: false });
+const Layer = dynamic(() => import('react-konva').then(mod => mod.Layer), { ssr: false });
+const Circle = dynamic(() => import('react-konva').then(mod => mod.Circle), { ssr: false });
+const Text = dynamic(() => import('react-konva').then(mod => mod.Text), { ssr: false });
+const Rect = dynamic(() => import('react-konva').then(mod => mod.Rect), { ssr: false });
+
+type Konva = typeof import('konva');
 
 interface SeatNodeProps {
   seat: Seat;
   isSelected: boolean;
-  onSelect: (e: Konva.KonvaEventObject<MouseEvent>) => void;
+  onSelect: (e: any) => void;
   onDragEnd: (x: number, y: number) => void;
 }
 
@@ -53,7 +61,7 @@ const SeatNode: React.FC<SeatNodeProps> = ({ seat, isSelected, onSelect, onDragE
 };
 
 const SeatDesignerCanvas: React.FC = () => {
-  const stageRef = useRef<Konva.Stage>(null);
+  const stageRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
   const {
@@ -89,7 +97,7 @@ const SeatDesignerCanvas: React.FC = () => {
     return () => window.removeEventListener('resize', updateDimensions);
   }, []);
 
-  const handleWheel = (e: Konva.KonvaEventObject<WheelEvent>) => {
+  const handleWheel = (e: any) => {
     e.evt.preventDefault();
     
     const stage = stageRef.current;
@@ -114,7 +122,7 @@ const SeatDesignerCanvas: React.FC = () => {
     setStagePosition(newPos);
   };
 
-  const handleStageClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleStageClick = (e: any) => {
     // Click on empty area
     if (e.target === e.target.getStage()) {
       if (tool === 'select') {
@@ -146,7 +154,7 @@ const SeatDesignerCanvas: React.FC = () => {
     }
   };
 
-  const handleSeatSelect = (seatId: string, e: Konva.KonvaEventObject<MouseEvent>) => {
+  const handleSeatSelect = (seatId: string, e: any) => {
     const isMultiSelect = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
     selectSeat(seatId, isMultiSelect);
   };
